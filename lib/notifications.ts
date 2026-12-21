@@ -47,3 +47,10 @@ export async function disableReminder(eventId: number) {
   delete all[eventId];
   await AsyncStorage.setItem(KEY, JSON.stringify(all));
 }
+
+/** Cancel all reminders and remove app data stored on this device (used on account deletion). */
+export async function clearLocalData() {
+  await Notifications.cancelAllScheduledNotificationsAsync().catch(() => {});
+  const keys = (await AsyncStorage.getAllKeys()).filter((k) => k.startsWith('compass.'));
+  await AsyncStorage.multiRemove(keys);
+}

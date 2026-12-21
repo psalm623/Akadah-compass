@@ -44,6 +44,7 @@ export default function RootLayout() {
             <Stack.Screen name="counsellor" options={{ title: 'AI Counsellor' }} />
             <Stack.Screen name="report" options={{ title: 'My report' }} />
             <Stack.Screen name="link-child" options={{ title: 'Link your child' }} />
+            <Stack.Screen name="delete-account" options={{ title: 'Delete account' }} />
           </Stack.Protected>
         </Stack>
       </ThemeProvider>

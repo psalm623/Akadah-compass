@@ -24,7 +24,7 @@
 ## Legal & policy (the app is used by minors, so this matters)
 - [ ] Privacy policy hosted at a public URL and linked in the store listing and the app. It should cover the data collected, Supabase/Paystack/AI-provider processing, retention and deletion.
 - [ ] Nigeria Data Protection Act 2023 (NDPA) compliance: lawful basis and parental consent for under-18s, plus a data protection contact.
-- [ ] **Account deletion:** Play requires an in-app path *and* a web URL to request deletion. *(Not built yet. Add a "Delete my account" button that calls an Edge Function.)*
+- [ ] **Account deletion:** the in-app flow is built (Profile → Delete my account). Before launch: replace the placeholder email in `docs/delete-account.html`, host it (e.g. GitHub Pages from `/docs`), and enter that URL in Play Console → App content → Data deletion. Someone must monitor that inbox and process requests within 7 days.
 - [ ] Terms of use, including the disclaimer that admission predictions and AI advice are guidance, not guarantees.
 - [ ] Play **Families / target audience**: declare ages (13–17, plus adults for parents). If you target under-13s, the Families Policy applies (no non-certified ad SDKs, etc.).
 - [ ] **Data safety form**: name, email, phone, state, class and quiz answers (app functionality), purchase history (Paystack), messages (AI chat). Data is encrypted in transit and users can request deletion.

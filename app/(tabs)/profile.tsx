@@ -84,6 +84,8 @@ export default function Profile() {
 
       {isStudent && <Button title="Quiz history" kind="outline" onPress={() => router.push('/quiz/history')} />}
       <Button title="Admission calendar" kind="outline" onPress={() => router.push('/calendar')} />
+      <Button title="Delete my account" kind="ghost" onPress={() => router.push('/delete-account')}
+        accessibilityHint="Opens a screen to permanently delete your account and data" />
       <Button title="Log out" kind="danger" onPress={() => Alert.alert('Log out?', '', [{ text: 'Cancel', style: 'cancel' }, { text: 'Log out', style: 'destructive', onPress: signOut }])} />
     </Screen>
   );

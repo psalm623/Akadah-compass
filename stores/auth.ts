@@ -1,5 +1,6 @@
 import type { Session } from '@supabase/supabase-js';
 import { create } from 'zustand';
+import { clearLocalData } from '@/lib/notifications';
 import { supabase } from '@/lib/supabase';
 import type { Plan, Profile } from '@/types';
 
@@ -26,6 +27,7 @@ interface AuthState {
   resetPassword: (email: string) => Promise<void>;
   updateProfile: (patch: Partial<Profile>) => Promise<void>;
   signOut: () => Promise<void>;
+  deleteAccount: () => Promise<void>;
 }
 
 let subscribed = false;
@@ -110,6 +112,18 @@ export const useAuth = create<AuthState>((set, get) => ({
 
   signOut: async () => {
     await supabase.auth.signOut();
+    set({ session: null, profile: null, effectivePlan: 'explorer' });
+  },
+
+  deleteAccount: async () => {
+    const { data, error } = await supabase.functions.invoke('delete-account', { body: { confirm: 'DELETE' } });
+    if (error || data?.error) {
+      const body = await (error as any)?.context?.json?.().catch(() => null);
+      throw new Error(body?.error ?? data?.error ?? 'Could not delete your account.');
+    }
+    // Clear everything stored on this device, then drop the (now invalid) session locally.
+    await clearLocalData();
+    await supabase.auth.signOut({ scope: 'local' });
     set({ session: null, profile: null, effectivePlan: 'explorer' });
   },
 }));

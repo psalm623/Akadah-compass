@@ -54,6 +54,7 @@ supabase secrets set PAYSTACK_SECRET_KEY=sk_test_xxx ANTHROPIC_API_KEY=sk-ant-xx
 # optional: supabase secrets set AI_MODEL=claude-sonnet-5-5
 supabase functions deploy verify-payment
 supabase functions deploy ai-counsellor
+supabase functions deploy delete-account
 supabase functions deploy paystack-webhook --no-verify-jwt
 ```
 Then in Paystack → Settings → API Keys & Webhooks, set the webhook URL to
@@ -65,6 +66,7 @@ Then in Paystack → Settings → API Keys & Webhooks, set the webhook URL to
 - **Matching:** each career has a 3-letter RIASEC code; letters are weighted 3/2/1 against the student's normalised scores (`lib/riasec.ts`).
 - **Plans:** `compass.effective_plan()` returns the user's plan; a student linked to a Parent Plus parent gets Premium. A DB trigger stops users from changing their own plan or role.
 - **Limits:** Explorer users get 3 career matches, 1 admission check and 3 AI questions. The AI limit is enforced server-side; the match and checker limits are enforced in the app.
+- **Account deletion:** Profile → Delete my account calls the `delete-account` Edge Function, which deletes the auth user. That cascades to all personal data. Payment rows are kept but anonymised. The web page for requesting deletion is `docs/delete-account.html`.
 - **Parent linking:** the child's 6-character code links straight away. Linking by email creates a pending request that the child approves in Profile.
 
 ## ⚠️ Data you must verify before launch

@@ -53,7 +53,7 @@ export default function SignUp() {
       </Row>
       {serverError && <Banner kind="error">{serverError}</Banner>}
       <Input label="Full name" value={form.fullName} onChangeText={set('fullName')} autoComplete="name" textContentType="name" error={errors.fullName} />
-      <Input label="Email" value={form.email} onChangeText={set('email')} keyboardType="email-address" autoCapitalize="none" autoComplete="email" error={errors.email} />
+      <Input label="Email" value={form.email} onChangeText={set('email')} keyboardType="email-address" autoCorrect={false} spellCheck={false} autoCapitalize="none" autoComplete="email" error={errors.email} />
       <Input label="Password" value={form.password} onChangeText={set('password')} secureTextEntry autoComplete="new-password" error={errors.password} hint="At least 8 characters" />
       {form.role === 'student' && (
         <Select label="Class" value={form.classLevel} options={CLASS_LEVELS} onChange={set('classLevel')} error={errors.classLevel} />

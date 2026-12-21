@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
-import { FlatList, View } from 'react-native';
+import { FlatList, ScrollView, View } from 'react-native';
 import { CareerCard } from '@/components/CareerCard';
-import { AppText, Card, Chip, EmptyState, ErrorState, Hero, Input, OfflineBanner, Row, SkeletonList } from '@/components/ui';
+import { AppText, Chip, EmptyState, ErrorState, Hero, Input, OfflineBanner, Row, SkeletonList } from '@/components/ui';
 import { RIASEC, RIASEC_ORDER } from '@/constants/data';
 import { spacing } from '@/constants/theme';
 import { useQuery } from '@/hooks/useQuery';
@@ -34,17 +34,16 @@ export default function Explore() {
         ListHeaderComponent={
           <View style={{ gap: spacing.md }}>
             <Hero eyebrow="Explore" title="Find your path" subtitle={`${data?.length ?? 16} careers, with the courses and JAMB subjects that lead there.`} />
-            <View style={{ paddingHorizontal: spacing.md, marginTop: -spacing.xl, gap: spacing.md }}>
-              <Card>
-                <Input label="Search" placeholder="e.g. doctor, engineering, law" value={q} onChangeText={setQ} returnKeyType="search" />
-                <AppText variant="label">Filter by personality</AppText>
-                <Row wrap>
-                  <Chip label="All" selected={!type} onPress={() => setType(null)} />
-                  {RIASEC_ORDER.map((t) => (
-                    <Chip key={t} label={RIASEC[t].name} color={RIASEC[t].color} selected={type === t} onPress={() => setType(type === t ? null : t)} />
-                  ))}
-                </Row>
-              </Card>
+            <View style={{ paddingHorizontal: spacing.md + 4, gap: spacing.md }}>
+              <Input label="Search" placeholder="e.g. doctor, engineering, law" value={q} onChangeText={setQ} returnKeyType="search" />
+            </View>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingHorizontal: spacing.md + 4 }}>
+              <Chip label="All" selected={!type} onPress={() => setType(null)} />
+              {RIASEC_ORDER.map((t) => (
+                <Chip key={t} label={RIASEC[t].name} selected={type === t} onPress={() => setType(type === t ? null : t)} />
+              ))}
+            </ScrollView>
+            <View style={{ paddingHorizontal: spacing.md + 4, gap: spacing.md }}>
               {!loading && !error && <AppText variant="caption" muted>{filtered.length} result{filtered.length === 1 ? '' : 's'}</AppText>}
               {loading && <SkeletonList />}
               {error && <ErrorState message={error} onRetry={reload} />}
@@ -52,7 +51,7 @@ export default function Explore() {
           </View>
         }
         ListEmptyComponent={!loading && !error ? <EmptyState emoji="🔍" title="No careers found" message="Try a different word or clear the filter." /> : undefined}
-        renderItem={({ item }) => <View style={{ paddingHorizontal: spacing.md }}><CareerCard career={item} showCourses={false} /></View>}
+        renderItem={({ item, index }) => <View style={{ paddingHorizontal: spacing.md + 4 }}><CareerCard career={item} showCourses={false} index={index} /></View>}
       />
     </View>
   );

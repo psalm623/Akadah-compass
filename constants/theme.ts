@@ -28,6 +28,12 @@ export type ThemeColors = {
   warning: string;
   danger: string;
   skeleton: string;
+  /** Soft lavender for ghost buttons, tags, tracks. */
+  soft: string;
+  /** Coral used as a button fill (slightly deeper than accent so white text stays legible). */
+  cta: string;
+  /** Text on the indigo header. */
+  onHeaderMuted: string;
   /** Hero gradient (top-left → bottom-right). */
   hero: readonly [string, string, ...string[]];
   /** Warm accent gradient for primary calls to action. */
@@ -41,16 +47,19 @@ export const lightColors: ThemeColors = {
   onPrimary: palette.white,
   accent: palette.coral,
   accentText: palette.coralDark,
-  background: '#F4F5FF',
+  background: '#EEF0FF',
   surface: palette.white,
-  surfaceAlt: palette.indigoSoft,
+  surfaceAlt: '#E3E5FF',
   text: palette.navy,
-  textMuted: '#4A4E7A',
+  textMuted: '#5A5D85',
   border: '#C9CCF0',
   success: palette.success,
   warning: palette.warning,
   danger: palette.danger,
   skeleton: '#DFE2F7',
+  soft: '#E3E5FF',
+  cta: '#F25A38',
+  onHeaderMuted: '#D6D8FF',
   hero: ['#3B3FD8', '#5B3FE0', '#7A4BE8'],
   warm: ['#FF6B4A', '#FF8A4C'],
   shadow: '#3B3FD8',
@@ -58,20 +67,23 @@ export const lightColors: ThemeColors = {
 };
 
 export const darkColors: ThemeColors = {
-  primary: '#7B7FFF', // lighter indigo for contrast on navy
+  primary: '#8A8DFF', // lighter indigo for contrast on navy
   onPrimary: palette.navy,
   accent: palette.coral,
   accentText: '#FF8F75',
-  background: palette.navy,
-  surface: palette.navyLight,
-  surfaceAlt: '#2C3070',
+  background: '#0F1030',
+  surface: '#1B1D4A',
+  surfaceAlt: '#262A66',
   text: '#F2F3FF',
-  textMuted: '#B4B8E6',
+  textMuted: '#A9ACD6',
   border: '#33377A',
   success: '#4CC38A',
   warning: '#F2B544',
   danger: '#FF7A7A',
   skeleton: '#2A2E66',
+  soft: '#262A66',
+  cta: '#F25A38',
+  onHeaderMuted: '#C9CBFF',
   hero: ['#2A2DA8', '#3B2FB0', '#4A2C9E'],
   warm: ['#FF6B4A', '#FF8A4C'],
   shadow: '#000000',
@@ -83,6 +95,7 @@ export const fonts = {
   medium: 'Outfit_500Medium',
   semibold: 'Outfit_600SemiBold',
   bold: 'Outfit_700Bold',
+  black: 'Outfit_800ExtraBold',
 };
 
 export const spacing = { xs: 4, sm: 8, md: 16, lg: 24, xl: 32 };

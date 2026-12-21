@@ -2,7 +2,6 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Alert, Pressable, Share, View } from 'react-native';
-import { elevation } from '@/constants/theme';
 import { AppText, Badge, Banner, Button, Card, Divider, GradientCard, Hero, Input, ListRow, Row, Screen, SectionHeader, Select } from '@/components/ui';
 import { CLASS_LEVELS, NIGERIAN_STATES, PLANS } from '@/constants/data';
 import { useQuery, unwrap } from '@/hooks/useQuery';
@@ -50,7 +49,7 @@ export default function Profile() {
     <Screen header={
       <Hero eyebrow={profile?.role ? profile.role[0].toUpperCase() + profile.role.slice(1) : 'Profile'} title={profile?.full_name ?? 'Your profile'}
         subtitle={session?.user.email ?? session?.user.phone ?? undefined}
-        right={<View style={{ width: 64, height: 64, borderRadius: 24, backgroundColor: colors.glass, alignItems: 'center', justifyContent: 'center' }}>
+        right={<View style={{ width: 64, height: 64, borderRadius: 24, backgroundColor: 'rgba(255,255,255,0.18)', alignItems: 'center', justifyContent: 'center' }}>
           <AppText variant="title" color="#fff">{(profile?.full_name ?? '?')[0].toUpperCase()}</AppText></View>} />
     }>
       {plan === 'explorer' ? (
@@ -134,17 +133,16 @@ function AppearancePicker() {
   const { theme, setTheme } = useSettings();
   return (
     <Card>
-      <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', gap: 8, padding: 4, borderRadius: 18, backgroundColor: colors.background }}>
+      <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', gap: 8, padding: 4, borderRadius: 18, backgroundColor: colors.soft }}>
         {THEME_OPTIONS.map((o) => {
           const active = theme === o.value;
           return (
             <Pressable key={o.value} onPress={() => setTheme(o.value)} accessibilityRole="radio"
               accessibilityState={{ checked: active }} accessibilityLabel={`${o.label} theme`}
               style={{ flex: 1, minHeight: 64, borderRadius: 14, alignItems: 'center', justifyContent: 'center', gap: 4,
-                backgroundColor: active ? colors.surface : 'transparent',
-                ...(active ? elevation(colors.shadow, 1) : null) }}>
-              <Ionicons name={active ? o.icon : (`${o.icon}-outline` as any)} size={22} color={active ? colors.primary : colors.textMuted} />
-              <AppText variant="label" color={active ? colors.primary : colors.textMuted}>{o.label}</AppText>
+                backgroundColor: active ? colors.primary : 'transparent' }}>
+              <Ionicons name={active ? o.icon : (`${o.icon}-outline` as any)} size={22} color={active ? '#fff' : colors.textMuted} />
+              <AppText variant="label" color={active ? '#fff' : colors.textMuted}>{o.label}</AppText>
             </Pressable>
           );
         })}

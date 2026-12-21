@@ -2,7 +2,8 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Linking } from 'react-native';
 import { usePaystack } from 'react-native-paystack-webview';
-import { AppText, Banner, Button, Card, Input, Screen } from '@/components/ui';
+import { AppText, Badge, Banner, Button, Card, Input, Row, Screen } from '@/components/ui';
+import { palette } from '@/constants/theme';
 import { PLANS } from '@/constants/data';
 import { usePlan } from '@/hooks/usePlan';
 import { useTheme } from '@/hooks/useTheme';
@@ -65,15 +66,24 @@ export default function Plans() {
   return (
     <Screen edges={['bottom']}>
       {msg && <Banner kind={msg.kind === 'info' ? 'info' : msg.kind}>{msg.text}</Banner>}
-      {PLANS.map((p) => {
+      {PLANS.map((p, idx) => {
         const isCurrent = p.id === current;
+        const hot = p.id === 'premium';
         return (
-          <Card key={p.id} style={isCurrent ? { borderColor: colors.primary, borderWidth: 2 } : undefined}>
-            <AppText variant="heading">{p.name}{isCurrent ? '  ✓ Current' : ''}</AppText>
-            <AppText variant="subheading" color={colors.accentText}>{p.price}</AppText>
-            {p.features.map((f) => <AppText key={f}>• {f}</AppText>)}
+          <Card key={p.id} index={idx} style={hot ? { borderColor: palette.coral, borderWidth: 2 } : isCurrent ? { borderColor: colors.primary, borderWidth: 2 } : undefined}>
+            <Row style={{ justifyContent: 'space-between' }}>
+              <AppText variant="heading">{p.name}</AppText>
+              {isCurrent ? <Badge label="✓ Current" /> : hot ? <Badge label="Most popular" tone="solid" /> : null}
+            </Row>
+            <AppText variant="title" color={colors.primary}>{p.price}</AppText>
+            {p.features.map((f) => (
+              <Row key={f} gap={10} style={{ alignItems: 'flex-start' }}>
+                <AppText color={palette.coral} style={{ fontFamily: 'Outfit_800ExtraBold' }}>✓</AppText>
+                <AppText style={{ flex: 1 }}>{f}</AppText>
+              </Row>
+            ))}
             {p.options?.map((o) => (
-              <Button key={o.id} title={`Pay ${o.label}`} kind={o.id === 'premium_oneoff' ? 'accent' : 'primary'}
+              <Button key={o.id} title={`Pay ${o.label}`} kind={o.id === 'premium_oneoff' ? 'accent' : 'ghost'}
                 loading={busy === o.id} disabled={!!busy} onPress={() => pay(o.id, o.amount)} />
             ))}
             {p.id === 'school' && (
@@ -82,7 +92,7 @@ export default function Plans() {
                 <Input label="Contact email or phone" value={school.contact} onChangeText={(contact) => setSchool((s) => ({ ...s, contact }))} />
                 <Input label="Number of students (approx.)" value={school.students} keyboardType="number-pad"
                   onChangeText={(students) => setSchool((s) => ({ ...s, students }))} />
-                <Button title="Request a demo" kind="outline" onPress={requestDemo} />
+                 <Button title="Request a demo" kind="primary" onPress={requestDemo} />
               </>
             )}
           </Card>

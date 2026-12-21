@@ -25,7 +25,7 @@ export default function ForgotPassword() {
         <Banner kind="success">If an account exists for {email.trim()}, a reset link is on its way. Check your spam folder too.</Banner>
       ) : (
         <>
-          <Input label="Email" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" />
+          <Input label="Email" value={email} onChangeText={setEmail} keyboardType="email-address" autoCorrect={false} spellCheck={false} autoCapitalize="none" />
           <Button title="Send reset link" onPress={submit} loading={loading} />
         </>
       )}

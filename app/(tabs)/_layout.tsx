@@ -2,7 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { Tabs } from 'expo-router';
 import { Platform, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { elevation, fonts } from '@/constants/theme';
+import { fonts } from '@/constants/theme';
 import { useTheme } from '@/hooks/useTheme';
 import { useAuth } from '@/stores/auth';
 
@@ -28,18 +28,16 @@ export default function TabsLayout() {
         tabBarInactiveTintColor: colors.textMuted,
         tabBarStyle: {
           backgroundColor: colors.surface,
-          borderTopWidth: 0,
+          borderTopWidth: 1,
+          borderTopColor: colors.soft,
+          elevation: 0,
           height: 66 + insets.bottom,
           paddingTop: 8,
           paddingBottom: Math.max(insets.bottom, Platform.OS === 'android' ? 10 : 0),
-          borderTopLeftRadius: 24,
-          borderTopRightRadius: 24,
-          position: 'absolute',
-          ...elevation(colors.shadow, 2),
         },
-        tabBarLabelStyle: { fontFamily: fonts.medium, fontSize: 11, marginTop: 2 },
+        tabBarLabelStyle: { fontFamily: fonts.semibold, fontSize: 11, marginTop: 2 },
         tabBarAllowFontScaling: false,
-        sceneStyle: { backgroundColor: colors.background, paddingBottom: 60 + insets.bottom },
+        sceneStyle: { backgroundColor: colors.background },
       }}
     >
       <Tabs.Screen name="index" options={{ title: 'Home', tabBarIcon: icon('home'), tabBarAccessibilityLabel: 'Home' }} />

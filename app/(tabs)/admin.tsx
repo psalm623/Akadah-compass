@@ -70,7 +70,7 @@ export default function AdminDashboard() {
             {Object.values(ENTITIES).map((e) => (
               <React.Fragment key={e.key}>
                 <Divider />
-                <ListRow icon={e.icon} iconColor={e.color} title={e.title} subtitle={`Add, edit or remove ${e.singular}s`}
+                <ListRow icon={e.icon} iconColor={e.color} title={e.title} subtitle={`Add, edit or remove ${e.title.toLowerCase()}`}
                   onPress={() => router.push({ pathname: '/admin/[entity]', params: { entity: e.key } })} />
               </React.Fragment>
             ))}

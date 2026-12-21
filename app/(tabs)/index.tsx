@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { Pressable, View } from 'react-native';
 import { ParentDashboard } from '@/components/ParentDashboard';
 import {
-  ActionTile, AppText, Badge, Button, Card, ErrorState, GradientCard, Hero, IconBubble, ProgressBar, Row, Screen,
+  ActionTile, AppText, Badge, Button, Card, ErrorState, Hero, IconBubble, PathChart, ProgressBar, Row, Screen,
   SectionHeader, Skeleton,
 } from '@/components/ui';
 import { CHECKLIST_ITEMS, RIASEC } from '@/constants/data';
@@ -39,7 +39,7 @@ export default function Home() {
 
   const avatar = (
     <Pressable onPress={() => router.push('/profile')} accessibilityRole="button" accessibilityLabel="Open profile"
-      style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: colors.glass, alignItems: 'center', justifyContent: 'center' }}>
+      style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: 'rgba(255,255,255,0.18)', alignItems: 'center', justifyContent: 'center' }}>
       <AppText variant="subheading" color="#fff">{firstName[0]?.toUpperCase()}</AppText>
     </Pressable>
   );
@@ -80,42 +80,43 @@ export default function Home() {
       }
     >
       {loading ? <Skeleton height={160} style={{ borderRadius: 24 }} /> : error ? <Card><ErrorState message={error} onRetry={reload} /></Card> : top ? (
-        <Card onPress={() => router.push('/quiz/results')} accessibilityLabel="Open your quiz results">
+        <Card tone="indigo" index={0} onPress={() => router.push('/quiz/results')} accessibilityLabel="Open your quiz results">
           <Row style={{ justifyContent: 'space-between' }}>
-            <AppText variant="label" muted>Your career personality</AppText>
-            <Ionicons name="arrow-forward-circle" size={26} color={colors.primary} />
+            <AppText variant="label" color={colors.onHeaderMuted}>Your career personality</AppText>
+            <Ionicons name="arrow-forward-circle" size={28} color={colors.cta} />
           </Row>
           <Row gap={spacing.md}>
             {top.slice(0, 2).map((t) => (
               <View key={t} style={{ flex: 1, gap: 6 }}>
-                <View style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: RIASEC[t].color + '22', alignItems: 'center', justifyContent: 'center' }}>
-                  <AppText variant="heading" color={RIASEC[t].color}>{t}</AppText>
+                <View style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.16)', alignItems: 'center', justifyContent: 'center' }}>
+                  <AppText variant="heading" color="#fff">{t}</AppText>
                 </View>
-                <AppText variant="heading">{RIASEC[t].name}</AppText>
+                <AppText variant="heading" color="#fff">{RIASEC[t].name}</AppText>
               </View>
             ))}
           </Row>
-          <AppText muted>{RIASEC[top[0]].blurb}</AppText>
+          <AppText color={colors.onHeaderMuted}>{RIASEC[top[0]].blurb}</AppText>
         </Card>
       ) : (
-        <GradientCard warm>
-          <AppText variant="heading" color="#14163A">Find careers that fit you</AppText>
-          <AppText color="#14163A">12 quick questions · about 3 minutes</AppText>
-          <Button title="Take the quiz" icon="sparkles" onPress={() => router.push('/quiz')} />
-        </GradientCard>
+        <>
+          <Card index={0} style={{ paddingTop: 22 }}><PathChart height={110} /></Card>
+          <AppText variant="display">Don't pick a course blindly.</AppText>
+          <AppText muted style={{ fontSize: 17, lineHeight: 25 }}>12 quick questions · about 3 minutes. Find careers that fit you and the JAMB subjects you need.</AppText>
+          <Button title="Take the quiz" kind="accent" onPress={() => router.push('/quiz')} />
+        </>
       )}
 
       <Row gap={spacing.md}>
-        <ActionTile icon="chatbubbles" label="AI counsellor" sub="Ask anything" color={colors.primary} onPress={() => router.push('/counsellor')} />
-        <ActionTile icon="document-text" label="My report" sub="PDF to share" color={colors.accent} onPress={() => router.push('/report')} />
+        <ActionTile icon="chatbubbles" index={1} label="AI counsellor" sub="Ask anything" color={colors.primary} onPress={() => router.push('/counsellor')} />
+        <ActionTile icon="document-text" index={2} label="My report" sub="PDF to share" color={colors.accent} onPress={() => router.push('/report')} />
       </Row>
       <Row gap={spacing.md}>
-        <ActionTile icon="school" label="Check chances" sub="JAMB + O'level" color="#14866D" onPress={() => router.push('/checker')} />
-        <ActionTile icon="compass" label="Explore" sub="16 careers" color="#B0388F" onPress={() => router.push('/explore')} />
+        <ActionTile icon="school" index={3} label="Check chances" sub="JAMB + O'level" color="#14866D" onPress={() => router.push('/checker')} />
+        <ActionTile icon="compass" index={4} label="Explore" sub="16 careers" color="#B0388F" onPress={() => router.push('/explore')} />
       </Row>
 
       <SectionHeader title="Next deadline" action="Calendar" onAction={() => router.push('/calendar')} />
-      <Card onPress={() => router.push('/calendar')} accessibilityLabel="Open admission calendar">
+      <Card index={5} onPress={() => router.push('/calendar')} accessibilityLabel="Open admission calendar">
         {loading ? <Skeleton height={40} /> : data?.next ? (
           <Row gap={spacing.md}>
             <View style={{ width: 60, paddingVertical: 8, borderRadius: 16, backgroundColor: colors.accent + '1F', alignItems: 'center' }}>
@@ -131,12 +132,12 @@ export default function Home() {
       </Card>
 
       <SectionHeader title="Your journey" />
-      <Card>
+      <Card index={6}>
         <Row style={{ justifyContent: 'space-between' }}>
           <AppText variant="label" muted>{done} of {CHECKLIST_ITEMS.length} steps complete</AppText>
-          <AppText variant="subheading" color={colors.accentText}>{Math.round((done / CHECKLIST_ITEMS.length) * 100)}%</AppText>
+          <AppText variant="heading" color={colors.cta} style={{ fontFamily: 'Outfit_800ExtraBold' }}>{Math.round((done / CHECKLIST_ITEMS.length) * 100)}%</AppText>
         </Row>
-        <ProgressBar value={done / CHECKLIST_ITEMS.length} color={colors.accent} height={8} label="Journey progress" />
+        <ProgressBar value={done / CHECKLIST_ITEMS.length} height={10} label="Journey progress" />
         {CHECKLIST_ITEMS.map((item, i) => {
           const checked = !!derived[item.key];
           return (
@@ -144,7 +145,7 @@ export default function Home() {
               accessibilityState={{ checked }} accessibilityLabel={item.label}
               style={{ minHeight: MIN_TOUCH + 8, flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
               {checked ? <IconBubble name="checkmark" color={colors.success} size={16} />
-                : <View style={{ width: 32, height: 32, borderRadius: 11, borderWidth: 2, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' }}>
+                : <View style={{ width: 32, height: 32, borderRadius: 11, borderWidth: 2, borderColor: colors.soft, alignItems: 'center', justifyContent: 'center' }}>
                     <AppText variant="caption" muted>{i + 1}</AppText>
                   </View>}
               <AppText style={{ flex: 1 }} muted={checked}>{item.label}</AppText>

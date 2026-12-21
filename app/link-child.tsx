@@ -25,7 +25,7 @@ export default function LinkChild() {
     <Screen edges={[]}>
       <AppText muted>The fastest way is the 6-character code in your child's Profile tab. Linking by email sends them a request to approve.</AppText>
       {msg && <Banner kind={msg.kind}>{msg.text}</Banner>}
-      <Input label="Link code or email" value={value} onChangeText={setValue} autoCapitalize="none" placeholder="e.g. 7F3K9Q or ada@gmail.com" />
+      <Input label="Link code or email" value={value} onChangeText={setValue} autoCapitalize="none" autoCorrect={false} placeholder="e.g. 7F3K9Q or ada@gmail.com" />
       <Button title="Link child" onPress={submit} loading={busy} />
     </Screen>
   );

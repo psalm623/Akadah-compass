@@ -5,14 +5,15 @@ import { RIASEC } from '@/constants/data';
 import { spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/useTheme';
 import type { Career, RiasecType } from '@/types';
-import { AppText, Badge, Button, Card, GradientCard, ProgressBar, Row } from './ui';
+import { AppText, Badge, Button, Card, CountUp, ProgressBar, Row } from './ui';
 
-export function CareerCard({ career, match, showCourses = true, rank }: { career: Career; match?: number; showCourses?: boolean; rank?: number }) {
+export function CareerCard({ career, match, showCourses = true, rank, index }: { career: Career; match?: number; showCourses?: boolean; rank?: number; index?: number }) {
   const { colors } = useTheme();
   const types = career.riasec_code.split('') as RiasecType[];
   const lead = RIASEC[types[0]];
   return (
     <Card
+      index={index}
       onPress={() => router.push({ pathname: '/career/[slug]', params: { slug: career.slug } })}
       accessibilityLabel={`${career.name}${match != null ? `, ${match} percent match` : ''}. Open details`}
     >
@@ -26,14 +27,14 @@ export function CareerCard({ career, match, showCourses = true, rank }: { career
         </View>
         {match != null ? (
           <View style={{ alignItems: 'flex-end' }}>
-            <AppText variant="heading" color={colors.accentText}>{match}%</AppText>
+            <CountUp to={match} suffix="%" variant="title" color={colors.cta} />
             <AppText variant="caption" muted>match</AppText>
           </View>
         ) : <Ionicons name="chevron-forward" size={20} color={colors.textMuted} />}
       </Row>
-      {match != null && <ProgressBar value={match / 100} color={colors.accent} height={6} label="Match" />}
+      {match != null && <ProgressBar value={match / 100} height={8} delay={200 + (index ?? 0) * 70} label="Match" />}
       {showCourses && career.courses?.map((c) => (
-        <View key={c.id} style={{ flexDirection: 'row', gap: spacing.sm, backgroundColor: colors.background, padding: spacing.sm + 2, borderRadius: 14 }}>
+        <View key={c.id} style={{ flexDirection: 'row', gap: spacing.sm, borderTopWidth: 1, borderTopColor: colors.soft, paddingTop: spacing.sm + 2 }}>
           <Ionicons name="book" size={16} color={colors.primary} style={{ marginTop: 3 }} />
           <View style={{ flex: 1 }}>
             <AppText variant="label">{c.name}</AppText>
@@ -48,17 +49,15 @@ export function CareerCard({ career, match, showCourses = true, rank }: { career
 
 export function LockedCard({ count }: { count: number }) {
   return (
-    <GradientCard>
+    <Card tone="locked">
       <Row gap={spacing.md}>
-        <View style={{ width: 52, height: 52, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.18)', alignItems: 'center', justifyContent: 'center' }}>
-          <Ionicons name="lock-closed" size={24} color="#fff" />
-        </View>
+        <AppText style={{ fontSize: 30 }}>🔒</AppText>
         <View style={{ flex: 1 }}>
-          <AppText variant="subheading" color="#fff">{count} more career matches</AppText>
-          <AppText variant="caption" color="rgba(255,255,255,0.85)">Every career that fits you, with courses and JAMB subjects.</AppText>
+          <AppText variant="subheading">{count} more career matches</AppText>
+          <AppText variant="caption" muted>Every career that fits you, with courses and JAMB subjects.</AppText>
         </View>
       </Row>
-      <Button title="Unlock Premium" kind="accent" icon="star" onPress={() => router.push('/plans')} />
-    </GradientCard>
+      <Button title="Unlock Premium" kind="accent" onPress={() => router.push('/plans')} />
+    </Card>
   );
 }

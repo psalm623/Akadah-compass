@@ -27,7 +27,7 @@ export default function LogIn() {
   return (
     <Screen edges={[]}>
       {error && <Banner kind="error">{error}</Banner>}
-      <Input label="Email" value={email} onChangeText={setEmail} keyboardType="email-address" autoCapitalize="none" autoComplete="email" />
+      <Input label="Email" value={email} onChangeText={setEmail} keyboardType="email-address" autoCorrect={false} spellCheck={false} autoCapitalize="none" autoComplete="email" />
       <Input label="Password" value={password} onChangeText={setPassword} secureTextEntry autoComplete="current-password" onSubmitEditing={submit} />
       <Button title="Log in" onPress={submit} loading={loading} />
       <Button title="Forgot password?" kind="ghost" onPress={() => router.push('/forgot-password')} />

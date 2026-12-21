@@ -137,7 +137,7 @@ function FieldInput({ field: f, value, onChange, error }: { field: Field; value:
         <View style={{ gap: spacing.xs }}>
           <Input label={f.label + (f.required ? ' *' : '')} value={value ?? ''} onChangeText={onChange} multiline error={error} hint={f.hint}
             placeholder={f.placeholder} autoCapitalize={f.type === 'json' ? 'none' : 'sentences'} autoCorrect={f.type !== 'json'}
-            style={{ minHeight: f.type === 'json' ? 160 : 110, textAlignVertical: 'top', paddingTop: 12, fontFamily: f.type === 'json' ? 'monospace' : undefined }} />
+            style={[{ minHeight: f.type === 'json' ? 160 : 110, textAlignVertical: 'top', paddingTop: 12 }, f.type === 'json' && { fontFamily: 'monospace', fontSize: 14 }]} />
         </View>
       );
     default:

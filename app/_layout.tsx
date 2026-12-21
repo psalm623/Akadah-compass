@@ -7,15 +7,18 @@ import { PaystackProvider } from 'react-native-paystack-webview';
 import { fonts } from '@/constants/theme';
 import { useTheme } from '@/hooks/useTheme';
 import { useAuth } from '@/stores/auth';
+import { useSettings } from '@/stores/settings';
 
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
   const [fontsLoaded] = useFonts({ Outfit_400Regular, Outfit_500Medium, Outfit_600SemiBold, Outfit_700Bold });
   const { initialized, session, init } = useAuth();
+  const isAdmin = useAuth((s) => s.profile?.role === 'admin');
   const { colors, dark } = useTheme();
 
-  useEffect(() => { init(); }, [init]);
+  const loadSettings = useSettings((s) => s.loadSettings);
+  useEffect(() => { loadSettings().finally(init); }, [init, loadSettings]);
   useEffect(() => { if (fontsLoaded && initialized) SplashScreen.hideAsync(); }, [fontsLoaded, initialized]);
   if (!fontsLoaded || !initialized) return null;
 
@@ -45,6 +48,13 @@ export default function RootLayout() {
             <Stack.Screen name="report" options={{ title: 'My report' }} />
             <Stack.Screen name="link-child" options={{ title: 'Link your child' }} />
             <Stack.Screen name="delete-account" options={{ title: 'Delete account' }} />
+            <Stack.Protected guard={isAdmin}>
+              <Stack.Screen name="admin/users" options={{ title: 'Users' }} />
+              <Stack.Screen name="admin/user/[id]" options={{ title: 'User' }} />
+              <Stack.Screen name="admin/cutoffs" options={{ title: 'Cut-off marks' }} />
+              <Stack.Screen name="admin/[entity]/index" options={{ title: 'Manage' }} />
+              <Stack.Screen name="admin/[entity]/[id]" options={{ title: 'Edit' }} />
+            </Stack.Protected>
           </Stack.Protected>
         </Stack>
       </ThemeProvider>

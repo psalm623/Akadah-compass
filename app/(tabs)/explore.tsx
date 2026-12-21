@@ -1,8 +1,7 @@
 import { useMemo, useState } from 'react';
 import { FlatList, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { CareerCard } from '@/components/CareerCard';
-import { AppText, Chip, EmptyState, ErrorState, Input, OfflineBanner, Row, SkeletonList } from '@/components/ui';
+import { AppText, Card, Chip, EmptyState, ErrorState, Hero, Input, OfflineBanner, Row, SkeletonList } from '@/components/ui';
 import { RIASEC, RIASEC_ORDER } from '@/constants/data';
 import { spacing } from '@/constants/theme';
 import { useQuery } from '@/hooks/useQuery';
@@ -22,32 +21,39 @@ export default function Explore() {
   }), [data, q, type]);
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={['top']}>
+    <View style={{ flex: 1, backgroundColor: colors.background }}>
       <OfflineBanner />
       <FlatList
         data={loading || error ? [] : filtered}
         keyExtractor={(c) => c.slug}
-        contentContainerStyle={{ padding: spacing.md, gap: spacing.md }}
+        contentContainerStyle={{ paddingBottom: spacing.xl, gap: spacing.md }}
+        showsVerticalScrollIndicator={false}
         onRefresh={reload}
         refreshing={false}
+        keyboardShouldPersistTaps="handled"
         ListHeaderComponent={
           <View style={{ gap: spacing.md }}>
-            <AppText variant="title">Explore careers</AppText>
-            <Input label="Search" placeholder="e.g. doctor, engineering, law" value={q} onChangeText={setQ} returnKeyType="search" />
-            <AppText variant="label">Filter by personality</AppText>
-            <Row wrap>
-              <Chip label="All" selected={!type} onPress={() => setType(null)} />
-              {RIASEC_ORDER.map((t) => (
-                <Chip key={t} label={RIASEC[t].name} selected={type === t} onPress={() => setType(type === t ? null : t)} />
-              ))}
-            </Row>
-            {loading && <SkeletonList />}
-            {error && <ErrorState message={error} onRetry={reload} />}
+            <Hero eyebrow="Explore" title="Find your path" subtitle={`${data?.length ?? 16} careers, with the courses and JAMB subjects that lead there.`} />
+            <View style={{ paddingHorizontal: spacing.md, marginTop: -spacing.xl, gap: spacing.md }}>
+              <Card>
+                <Input label="Search" placeholder="e.g. doctor, engineering, law" value={q} onChangeText={setQ} returnKeyType="search" />
+                <AppText variant="label">Filter by personality</AppText>
+                <Row wrap>
+                  <Chip label="All" selected={!type} onPress={() => setType(null)} />
+                  {RIASEC_ORDER.map((t) => (
+                    <Chip key={t} label={RIASEC[t].name} color={RIASEC[t].color} selected={type === t} onPress={() => setType(type === t ? null : t)} />
+                  ))}
+                </Row>
+              </Card>
+              {!loading && !error && <AppText variant="caption" muted>{filtered.length} result{filtered.length === 1 ? '' : 's'}</AppText>}
+              {loading && <SkeletonList />}
+              {error && <ErrorState message={error} onRetry={reload} />}
+            </View>
           </View>
         }
         ListEmptyComponent={!loading && !error ? <EmptyState emoji="🔍" title="No careers found" message="Try a different word or clear the filter." /> : undefined}
-        renderItem={({ item }) => <CareerCard career={item} showCourses={false} />}
+        renderItem={({ item }) => <View style={{ paddingHorizontal: spacing.md }}><CareerCard career={item} showCourses={false} /></View>}
       />
-    </SafeAreaView>
+    </View>
   );
 }

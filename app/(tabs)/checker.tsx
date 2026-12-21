@@ -2,7 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { UpgradePrompt } from '@/components/PremiumGate';
-import { AppText, Banner, Button, Card, ErrorState, Input, Row, Screen, Select, SkeletonList } from '@/components/ui';
+import { AppText, Banner, Button, Card, ErrorState, Hero, Input, Row, Screen, SectionHeader, Select, SkeletonList } from '@/components/ui';
 import { FREE_CHECKER_LIMIT, OLEVEL_GRADES, OLEVEL_SUBJECTS, type OlevelGrade } from '@/constants/data';
 import { MIN_TOUCH, spacing } from '@/constants/theme';
 import { usePlan } from '@/hooks/usePlan';
@@ -107,22 +107,23 @@ export default function Checker() {
   };
 
   return (
-    <Screen>
-      <AppText variant="title">Admission checker</AppText>
-      <AppText muted>See which universities you have a good chance at.</AppText>
+    <Screen header={<Hero eyebrow="Admission checker" title="Check your chances" subtitle="Your JAMB score + O'level results vs. university cut-offs." />}>
 
       {outOfFree && !result ? (
         <UpgradePrompt feature="Unlimited admission checks" message="You've used your free check. Upgrade to check as many courses and scores as you like." />
       ) : (
         <>
+          <Card>
           {!isPremium && <Banner>Free plan: {Math.max(0, FREE_CHECKER_LIMIT - used)} free check left.</Banner>}
           <Select label="Course" value={courseId} onChange={setCourseId}
             options={courses.map((c) => ({ label: c.name, value: String(c.id) }))} placeholder="Choose a course" />
           {courseId && <AppText variant="caption" muted>JAMB subjects: {courses.find((c) => String(c.id) === courseId)?.jamb_subjects}</AppText>}
           <Input label="JAMB score (expected or actual)" value={jamb} onChangeText={(t) => setJamb(t.replace(/\D/g, '').slice(0, 3))}
             keyboardType="number-pad" placeholder="e.g. 245" hint="Out of 400" />
+          </Card>
 
-          <AppText variant="subheading">O'level results ({entries.length}/9)</AppText>
+          <SectionHeader title={`O'level results (${entries.length}/9)`} />
+          <Card>
           {entries.map((e, i) => (
             <Row key={i} gap={spacing.sm} style={{ alignItems: 'flex-end' }}>
               <View style={{ flex: 2 }}>
@@ -143,8 +144,9 @@ export default function Checker() {
               setEntries((es) => [...es, { subject: next, grade: 'C6' }]);
             }} />
           )}
+          </Card>
           {error && <Banner kind="error">{error}</Banner>}
-          <Button title={outOfFree ? 'Upgrade to check again' : 'Check my chances'} loading={loading} disabled={outOfFree} onPress={run} />
+          <Button icon="analytics" title={outOfFree ? 'Upgrade to check again' : 'Check my chances'} loading={loading} disabled={outOfFree} onPress={run} />
         </>
       )}
 

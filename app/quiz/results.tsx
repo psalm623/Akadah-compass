@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { View } from 'react-native';
 import { CareerCard, LockedCard } from '@/components/CareerCard';
-import { AppText, Button, Card, EmptyState, ErrorState, ProgressBar, Row, Screen, SkeletonList } from '@/components/ui';
+import { AppText, Button, Card, EmptyState, ErrorState, GradientCard, ProgressBar, Row, Screen, SectionHeader, SkeletonList } from '@/components/ui';
 import { FREE_MATCH_LIMIT, RIASEC, RIASEC_ORDER } from '@/constants/data';
 import { spacing } from '@/constants/theme';
 import { usePlan } from '@/hooks/usePlan';
@@ -43,14 +43,14 @@ export default function Results() {
 
   return (
     <Screen edges={[]}>
-      <Card style={{ backgroundColor: colors.primary, borderColor: colors.primary }}>
-        <AppText variant="caption" color={colors.onPrimary}>Your career personality</AppText>
-        <AppText variant="title" color={colors.onPrimary}>{RIASEC[t1].name} + {RIASEC[t2].name}</AppText>
-        <AppText color={colors.onPrimary}>{RIASEC[t1].blurb} {RIASEC[t2].blurb}</AppText>
-      </Card>
+      <GradientCard>
+        <AppText variant="label" color="rgba(255,255,255,0.8)">Your career personality</AppText>
+        <AppText variant="display" color="#fff">{RIASEC[t1].name}{'\n'}+ {RIASEC[t2].name}</AppText>
+        <AppText color="rgba(255,255,255,0.9)">{RIASEC[t1].blurb} {RIASEC[t2].blurb}</AppText>
+      </GradientCard>
 
       <Card>
-        <AppText variant="subheading">Your scores</AppText>
+        <AppText variant="subheading">Your RIASEC profile</AppText>
         {RIASEC_ORDER.map((t) => (
           <View key={t} style={{ gap: 4 }}>
             <Row style={{ justifyContent: 'space-between' }}>
@@ -62,9 +62,9 @@ export default function Results() {
         ))}
       </Card>
 
-      <AppText variant="heading">Your career matches</AppText>
+      <SectionHeader title="Your career matches" />
       <View style={{ gap: spacing.md }}>
-        {visible.map((c) => <CareerCard key={c.id} career={c} match={c.match} />)}
+        {visible.map((c, i) => <CareerCard key={c.id} career={c} match={c.match} rank={i + 1} />)}
         {locked > 0 && <LockedCard count={locked} />}
       </View>
 

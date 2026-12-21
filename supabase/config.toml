@@ -1,0 +1,7 @@
+# Partial Supabase CLI config — merge into the file created by `supabase init` if you use one.
+[api]
+schemas = ["public", "graphql_public", "compass"]
+extra_search_path = ["public", "extensions"]
+
+[functions.paystack-webhook]
+verify_jwt = false

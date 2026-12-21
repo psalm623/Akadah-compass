@@ -1,56 +1,80 @@
-# Welcome to your Expo app 👋
+# Akadah Compass
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Career discovery app for Nigerian secondary school students (SS1–SS3): RIASEC career quiz, career & course explorer with JAMB subject combinations, admission chance checker, admission calendar, mentors, AI career counsellor, PDF report and a parent dashboard.
 
-## Get started
+**Stack:** Expo SDK 58 · TypeScript · Expo Router · Supabase (Postgres + Auth + Edge Functions) · Zustand · Reanimated · Paystack.
 
-1. Install dependencies
+## Project structure
 
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
+```
+app/                 Routes (Expo Router)
+  (auth)/            Welcome slides, sign up, log in, phone OTP, forgot password
+  (tabs)/            Home, Explore, Checker, Mentors, Profile
+  quiz/              Quiz, results, history
+  career/[slug]      Career detail          mentor/[id]   Mentor profile + booking
+  child/[id]         Parent view of a child  calendar, plans, counsellor, report, link-child
+components/          UI kit (ui.tsx), PremiumGate, CareerCard, ParentDashboard
+constants/           theme.ts (colours, fonts), data.ts (RIASEC names, plans, states, subjects)
+hooks/               useTheme, usePlan, useQuery, useNetwork
+lib/                 supabase client, api, riasec scoring, admission logic, report, notifications
+stores/              auth store (zustand)
+types/               Shared TypeScript types
+supabase/
+  migrations/        Schema, RLS, triggers, RPCs (all in the `compass` schema)
+  seed.sql           Quiz questions, careers, courses, universities, placeholder cut-offs, events
+  functions/         verify-payment, paystack-webhook, ai-counsellor
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+## Setup
 
-### Other setup steps
+### 1. App
+```bash
+npm install
+cp .env.example .env      # then fill in the values
+npx expo start
+```
+Expo Go can't run every native module used here, so use a development build for full testing:
+`npx eas build --profile development --platform android`.
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+### 2. Supabase
+1. Create a project at supabase.com and copy the URL + anon key into `.env`.
+2. Run the migrations then the seed, in order — via the SQL editor, or with the CLI:
+   ```bash
+   supabase link --project-ref <ref>
+   supabase db push
+   psql "$DATABASE_URL" -f supabase/seed.sql
+   ```
+3. **Dashboard → Settings → API → Exposed schemas:** make sure `compass` is listed (the migration also sets it).
+4. **Auth:** enable Email. For phone OTP, enable the Phone provider and configure an SMS provider (Twilio, Termii via hook, etc.).
+5. Make yourself an admin: `update compass.profiles set role = 'admin' where id = '<your user id>';`
 
-## Learn more
+### 3. Edge Functions & secrets
+```bash
+supabase secrets set PAYSTACK_SECRET_KEY=sk_test_xxx ANTHROPIC_API_KEY=sk-ant-xxx
+# optional: supabase secrets set AI_MODEL=claude-sonnet-5-5
+supabase functions deploy verify-payment
+supabase functions deploy ai-counsellor
+supabase functions deploy paystack-webhook --no-verify-jwt
+```
+Then in Paystack → Settings → API Keys & Webhooks, set the webhook URL to
+`https://<ref>.supabase.co/functions/v1/paystack-webhook`.
 
-To learn more about developing your project with Expo, look at the following resources:
+> The Paystack **secret** key lives only in Supabase secrets. The app only ever has the public key.
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+## How key features work
+- **Matching:** each career has a 3-letter RIASEC code; letters are weighted 3/2/1 against the student's normalised scores (`lib/riasec.ts`).
+- **Plans:** `compass.effective_plan()` returns the user's plan; a student linked to a Parent Plus parent gets Premium. A DB trigger stops users from changing their own plan or role.
+- **Limits:** Explorer users get 3 career matches, 1 admission check and 3 AI questions. The AI limit is enforced server-side; the match and checker limits are enforced in the app.
+- **Parent linking:** the child's 6-character code links straight away. Linking by email creates a pending request that the child approves in Profile.
 
-## Join the community
+## ⚠️ Data you must verify before launch
+Every cut-off mark in `seed.sql` is a generated **placeholder** (`is_verified = false`, shown with `*` in the app). Admission event dates are estimates. Check JAMB subject combinations against the current JAMB brochure. The seeded mentors are demo entries.
 
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+## Builds
+See `eas.json` and [PUBLISHING_CHECKLIST.md](PUBLISHING_CHECKLIST.md).
+```bash
+npx eas env:create --environment production --name EXPO_PUBLIC_SUPABASE_URL --value ...   # repeat per var & environment
+npx eas build --profile preview --platform android      # APK for testers
+npx eas build --profile production --platform android   # AAB for Play Store
+npx eas build --profile production --platform ios
+```
